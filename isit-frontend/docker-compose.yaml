@@ -1,0 +1,9 @@
+services:
+  isit_frontend:
+    container_name: isit_frontend
+    build:
+      dockerfile: deploy/Dockerfile
+      context: .
+    ports:
+      - '${APP_PORT:-8080}:80'
+    restart: unless-stopped

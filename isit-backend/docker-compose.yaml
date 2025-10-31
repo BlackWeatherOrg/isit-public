@@ -1,0 +1,58 @@
+---
+version: '3.8'
+services:
+  postgres:
+    image: postgres:15
+    container_name: postgres_isit_backend
+    ports:
+      - '${POSTGRES_PORT:-6500}:5432'
+    restart: always
+    environment:
+      PGUSER: user
+      POSTGRES_PASSWORD: pass
+      POSTGRES_USER: user
+      POSTGRES_DB: postgres
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  application:
+    build:
+      dockerfile: ./deploy/docker/api.Dockerfile
+      context: .
+    container_name: isit_backend
+    networks:
+      - default
+    ports:
+      - "${API_PORT:-7070}:7070"
+    volumes:
+      - application_data:/data
+      - application_logs:/project/logs
+    environment:
+      PYTHONDONTWRITEBYTECODE: 1
+      PYTHONUNBUFFERED: 1
+      POETRY_VIRTUALENVS_CREATE: false
+      PYTHONPATH: "/project/app"
+    depends_on:
+      - postgres
+    
+
+  alloy:
+    image: 'grafana/alloy:latest'
+    container_name: alloy_isit_backend
+    volumes:
+      - './deploy/alloy.hcl:/etc/alloy/config.alloy'
+      - 'application_logs:/mnt/${SERVICE_NAME}/'
+    ports:
+      - '${ALLOY_PORT}:12345'
+    env_file: .env
+    command: [
+      "run",
+      "--server.http.listen-addr=${ALLOY_HOST}:${ALLOY_PORT}",
+      "--stability.level=public-preview",
+      "/etc/alloy/config.alloy",
+    ]
+
+volumes:
+  application_data:
+  postgres_data:
+  application_logs:

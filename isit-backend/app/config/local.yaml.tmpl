@@ -1,0 +1,24 @@
+app:
+  HOST: 127.0.0.1
+  PORT: 7070
+
+database:
+  POSTGRES_HOST: localhost
+  POSTGRES_PORT: 7511
+  POSTGRES_DB: postgres
+  POSTGRES_USER: user
+  POSTGRES_PASSWORD: !secret
+
+cookies:
+  SECURE: false
+  DOMAIN: example.com
+
+cors:
+  ORIGINS:
+    - http://localhost:3000
+    - http://127.0.0.1:3000
+  DOMAIN: example.com
+
+security:
+  SECRET_KEY: !secret
+  ALGORITHM: algo
